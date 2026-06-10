@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Simulador inteligente de retiro LIVVO. Proyecta tu patrimonio, calcula pensión mensual y visualiza el impacto del interés compuesto con escenarios de riesgo personalizados.">
+    <meta name="author" content="LIVVO Financial Systems">
+    <meta name="keywords" content="simulador retiro, planificación financiera, interés compuesto, pensión, LIVVO">
+    <title>Simulador Inteligente de Retiro LIVVO</title>
+
+    <!-- Corporate Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- External Libraries -->
+    <script src="assets/js/tailwind-config.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Application Styles -->
+    <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Financial Ticker Bar -->
+    <header class="bg-livvo-dark text-slate-400 text-xs py-2 overflow-hidden border-b border-white/5 relative z-50" role="banner" aria-label="Indicadores financieros">
+        <div class="whitespace-nowrap flex animate-ticker w-max" aria-hidden="true">
+            <div class="flex gap-12 px-4">
+                <span class="flex items-center gap-2"><i class="fa-solid fa-arrow-trend-up text-green-500"></i> S&P 500 <span class="text-white">4,783.45</span></span>
+                <span class="flex items-center gap-2"><i class="fa-solid fa-arrow-trend-up text-green-500"></i> NASDAQ <span class="text-white">16,420.10</span></span>
+                <span class="flex items-center gap-2"><i class="fa-solid fa-circle text-blue-500 text-[6px]"></i> TASA REF <span class="text-white">11.25%</span></span>
+                <span class="flex items-center gap-2"><i class="fa-solid fa-arrow-trend-down text-red-400"></i> USD/MXN <span class="text-white">17.05</span></span>
+                <span class="flex items-center gap-2"><i class="fa-solid fa-leaf text-green-400"></i> ESG FUNDS <span class="text-white">+8.4% YTD</span></span>
+            </div>
+            <div class="flex gap-12 px-4">
+                <span class="flex items-center gap-2"><i class="fa-solid fa-arrow-trend-up text-green-500"></i> S&P 500 <span class="text-white">4,783.45</span></span>
+                <span class="flex items-center gap-2"><i class="fa-solid fa-arrow-trend-up text-green-500"></i> NASDAQ <span class="text-white">16,420.10</span></span>
+                <span class="flex items-center gap-2"><i class="fa-solid fa-circle text-blue-500 text-[6px]"></i> TASA REF <span class="text-white">11.25%</span></span>
+                <span class="flex items-center gap-2"><i class="fa-solid fa-arrow-trend-down text-red-400"></i> USD/MXN <span class="text-white">17.05</span></span>
+                <span class="flex items-center gap-2"><i class="fa-solid fa-leaf text-green-400"></i> ESG FUNDS <span class="text-white">+8.4% YTD</span></span>
+            </div>
+        </div>
+    </header>
+
+    <main id="app-main">
+
+        <!-- VIEW 1: Splash / Landing -->
+        <section id="view-splash" class="view-section active w-full bg-slate-900 text-white relative" aria-label="Página de inicio">
+
+            <article class="relative min-h-[90vh] flex flex-col justify-center items-center overflow-hidden">
+                <div class="absolute inset-0 bg-slate-900" aria-hidden="true">
+                    <div class="absolute inset-0 bg-grid-pattern opacity-20"></div>
+                    <div class="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-slate-900 via-slate-900/90 to-blue-900/20"></div>
+                    <div class="absolute -top-24 -left-24 w-96 h-96 bg-blue-600/20 rounded-full blur-[128px]"></div>
+                    <div class="absolute bottom-0 right-0 w-[500px] h-[500px] bg-teal-600/10 rounded-full blur-[128px]"></div>
+                </div>
+
+                <div class="relative z-10 container mx-auto px-6 py-12 grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+                    <div class="text-left space-y-8 slide-up">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 text-xs font-semibold tracking-wider uppercase">
+                            <span class="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse" aria-hidden="true"></span>
+                            Simulador Financiero Pro
+                        </div>
+
+                        <header>
+                            <h1 class="text-5xl md:text-6xl font-bold tracking-tight text-white leading-tight mb-4">
+                                LIVVO <span class="text-sky-500">.</span>
+                            </h1>
+                            <p class="text-2xl md:text-3xl text-slate-300 font-light">
+                                Ingeniería patrimonial para tu futuro.
+                            </p>
+                        </header>
+
+                        <p class="text-slate-400 text-lg leading-relaxed max-w-lg">
+                            Plataforma avanzada de proyección de retiro. Visualiza el impacto del interés compuesto y toma decisiones hoy con datos reales de mercado.
+                        </p>
+
+                        <nav class="flex flex-col sm:flex-row gap-5 pt-4" aria-label="Acciones principales">
+                            <button type="button" data-nav="form" class="px-8 py-4 bg-sky-600 hover:bg-sky-500 text-white font-semibold rounded-lg shadow-[0_10px_20px_-10px_rgba(14,165,233,0.5)] transition-all transform hover:-translate-y-1 flex items-center justify-center gap-3">
+                                <span>Iniciar Proyección</span>
+                                <i class="fa-solid fa-arrow-right-long" aria-hidden="true"></i>
+                            </button>
+
+                            <button type="button" id="btn-scroll-features" class="px-8 py-4 bg-transparent border border-slate-700 text-slate-300 font-medium rounded-lg hover:bg-slate-800 hover:border-slate-600 transition-colors flex items-center justify-center gap-2">
+                                <span>Conocer el sistema</span>
+                                <i class="fa-solid fa-chevron-down text-xs" aria-hidden="true"></i>
+                            </button>
+                        </nav>
+
+                        <ul class="pt-8 flex items-center gap-6 text-slate-500 text-sm border-t border-slate-800/50 mt-4 list-none">
+                            <li class="flex items-center gap-2">
+                                <i class="fa-solid fa-check text-emerald-500" aria-hidden="true"></i> Sin registro previo
+                            </li>
+                            <li class="flex items-center gap-2">
+                                <i class="fa-solid fa-check text-emerald-500" aria-hidden="true"></i> Resultados instantáneos
+                            </li>
+                        </ul>
+                    </div>
+
+                    <aside class="hidden lg:block relative slide-up splash-card-delay" aria-label="Vista previa de proyección">
+                        <div id="splash-card-container" class="relative z-20 bg-slate-800/40 backdrop-blur-xl border border-slate-700/50 rounded-2xl p-8 shadow-2xl animate-float max-w-sm mx-auto group transition-all duration-500">
+                            <div class="flex justify-between items-start mb-8">
+                                <div class="space-y-2">
+                                    <p class="text-xs text-slate-500 uppercase tracking-widest font-semibold">Meta de Retiro</p>
+                                    <p id="splash-meta-val" class="text-2xl font-bold text-white">$9,600,000</p>
+                                </div>
+                                <div class="w-10 h-10 rounded-full bg-slate-700/30 flex items-center justify-center shadow-lg border border-slate-600/50 group-hover:border-sky-500/50 transition-colors">
+                                    <i class="fa-solid fa-chart-line text-sky-400 text-sm" id="splash-icon" aria-hidden="true"></i>
+                                </div>
+                            </div>
+
+                            <div class="space-y-4 mb-8">
+                                <div class="flex justify-between text-xs text-slate-500">
+                                    <span>Progreso Actual</span>
+                                    <span id="splash-progress-text" class="text-sky-400 font-bold">+12.4%</span>
+                                </div>
+                                <div class="h-2 bg-slate-700/30 rounded-full overflow-hidden relative" role="progressbar" aria-valuenow="12" aria-valuemin="0" aria-valuemax="100" aria-label="Progreso hacia meta de retiro">
+                                    <div id="splash-real-bar" class="h-full bg-gradient-to-r from-sky-500 to-blue-600 w-[12%] rounded-full transition-all duration-1000"></div>
+                                </div>
+                                <div class="flex justify-between text-xs text-slate-600 mt-1">
+                                    <span>Edad 35</span>
+                                    <span>Meta 65</span>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-4 mb-4">
+                                <div class="bg-slate-700/20 p-3 rounded-lg border border-slate-700/30">
+                                    <p class="text-[10px] text-slate-500 uppercase mb-2 font-medium">Aportación</p>
+                                    <p id="splash-contrib-val" class="text-sm font-semibold text-white">$4,000/mes</p>
+                                </div>
+                                <div class="bg-slate-700/20 p-3 rounded-lg border border-slate-700/30">
+                                    <p class="text-[10px] text-slate-500 uppercase mb-2 font-medium">Tasa Est.</p>
+                                    <p id="splash-rate-val" class="text-sm font-semibold text-emerald-400">7.0% Anual</p>
+                                </div>
+                            </div>
+
+                            <button type="button" id="btn-update-splash" class="w-full py-3 bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold uppercase rounded-lg border border-slate-600 transition-colors flex items-center justify-center gap-2 mt-4 shadow-lg hover:shadow-sky-500/20">
+                                <i class="fa-solid fa-download" aria-hidden="true"></i> Cargar Datos Actuales
+                            </button>
+                        </div>
+
+                        <div class="absolute -z-10 top-12 -right-12 w-64 h-64 bg-gradient-to-br from-purple-500/5 to-blue-500/5 rounded-full blur-3xl" aria-hidden="true"></div>
+                        <div class="absolute -z-10 -bottom-8 -left-8 w-48 h-48 bg-teal-500/5 rounded-full blur-2xl" aria-hidden="true"></div>
+                    </aside>
+                </div>
+            </article>
+
+            <section id="features-section" class="bg-slate-950 py-24 relative overflow-hidden" aria-labelledby="features-heading">
+                <div class="container mx-auto px-6">
+                    <header class="text-center mb-16">
+                        <h2 id="features-heading" class="text-3xl font-bold text-white mb-4">La ciencia detrás de tu retiro</h2>
+                        <p class="text-slate-400 max-w-2xl mx-auto">
+                            No somos una calculadora simple. Usamos algoritmos de proyección financiera utilizados por gestores de patrimonio institucional.
+                        </p>
+                    </header>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                        <article class="bg-slate-900/50 border border-slate-800 p-8 rounded-2xl hover:border-slate-700 transition-colors group">
+                            <div class="w-12 h-12 bg-sky-900/50 rounded-lg flex items-center justify-center mb-6 group-hover:bg-sky-600/20 transition-colors">
+                                <i class="fa-solid fa-brain text-sky-500 text-xl" aria-hidden="true"></i>
+                            </div>
+                            <h3 class="text-xl font-semibold text-white mb-3">Escenarios Inteligentes</h3>
+                            <p class="text-slate-400 text-sm leading-relaxed">
+                                Evaluamos el costo de oportunidad. Te mostramos matemáticamente cuánto pierdes por cada mes que retrasas tu decisión.
+                            </p>
+                        </article>
+
+                        <article class="bg-slate-900/50 border border-slate-800 p-8 rounded-2xl hover:border-slate-700 transition-colors group">
+                            <div class="w-12 h-12 bg-teal-900/50 rounded-lg flex items-center justify-center mb-6 group-hover:bg-teal-600/20 transition-colors">
+                                <i class="fa-solid fa-layer-group text-teal-500 text-xl" aria-hidden="true"></i>
+                            </div>
+                            <h3 class="text-xl font-semibold text-white mb-3">Interés Compuesto Real</h3>
+                            <p class="text-slate-400 text-sm leading-relaxed">
+                                Cálculo mensual preciso con reinversión de dividendos simulada y ajuste por inflación implícito en las tasas proyectadas.
+                            </p>
+                        </article>
+
+                        <article class="bg-slate-900/50 border border-slate-800 p-8 rounded-2xl hover:border-slate-700 transition-colors group">
+                            <div class="w-12 h-12 bg-purple-900/50 rounded-lg flex items-center justify-center mb-6 group-hover:bg-purple-600/20 transition-colors">
+                                <i class="fa-solid fa-shield-halved text-purple-500 text-xl" aria-hidden="true"></i>
+                            </div>
+                            <h3 class="text-xl font-semibold text-white mb-3">Privacidad Total</h3>
+                            <p class="text-slate-400 text-sm leading-relaxed">
+                                Tus datos financieros se procesan en tu navegador. No almacenamos información sensible en servidores externos.
+                            </p>
+                        </article>
+                    </div>
+
+                    <footer class="mt-20 pt-8 border-t border-slate-900 text-center text-slate-600 text-sm">
+                        <p>&copy; 2026 LIVVO Financial Systems. Todos los derechos reservados.</p>
+                        <nav class="mt-2 flex justify-center gap-4 text-xs" aria-label="Enlaces legales">
+                            <a href="#" class="hover:text-slate-400">Términos de Uso</a>
+                            <span aria-hidden="true">&bull;</span>
+                            <a href="#" class="hover:text-slate-400">Política de Privacidad</a>
+                        </nav>
+                    </footer>
+                </div>
+            </section>
+        </section>
+
+        <!-- VIEW 2: Form -->
+        <section id="view-form" class="view-section w-full min-h-screen bg-slate-50 py-10 px-4" aria-label="Formulario de perfil financiero">
+            <div class="max-w-4xl mx-auto bg-white rounded-2xl shadow-xl overflow-hidden fade-in border border-slate-200">
+                <header class="bg-slate-900 p-6 flex justify-between items-center text-white">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center text-sky-400">
+                            <i class="fa-solid fa-user-shield text-lg" aria-hidden="true"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-lg font-semibold leading-tight">Perfil Financiero</h2>
+                            <p class="text-xs text-slate-400">Configuración de parámetros</p>
+                        </div>
+                    </div>
+                    <span class="text-sm font-medium bg-white/10 px-3 py-1 rounded-full" aria-current="step">Paso 1 de 2</span>
+                </header>
+
+                <form id="sim-form" class="p-8 grid grid-cols-1 md:grid-cols-2 gap-8" novalidate>
+                    <fieldset class="col-span-1 md:col-span-2 mb-2 border-0 p-0">
+                        <legend class="text-base font-bold text-slate-800 mb-4 flex items-center gap-2 w-full">
+                            <span class="w-6 h-6 rounded-full bg-sky-100 text-sky-600 flex items-center justify-center text-xs" aria-hidden="true">1</span>
+                            Identidad del Cliente
+                        </legend>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 bg-slate-50 p-5 rounded-xl border border-slate-100">
+                            <div class="input-group">
+                                <label for="userName" class="block text-xs font-semibold text-slate-500 uppercase mb-1">Nombre Completo</label>
+                                <div class="relative">
+                                    <i class="fa-solid fa-user absolute left-3 top-3 text-slate-400 text-sm" aria-hidden="true"></i>
+                                    <input type="text" id="userName" name="userName" required autocomplete="name" class="w-full pl-9 pr-4 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 outline-none text-sm bg-white" placeholder="Ej. Juan Pérez">
+                                </div>
+                            </div>
+                            <div class="col-span-1 md:col-span-2">
+                                <span id="avatar-label" class="block text-xs font-semibold text-slate-500 uppercase mb-2">Selecciona Avatar</span>
+                                <div class="flex gap-4" role="radiogroup" aria-labelledby="avatar-label">
+                                    <button type="button" data-avatar="1" class="avatar-option cursor-pointer p-1.5 border-2 border-slate-200 bg-white rounded-lg" id="av-1" role="radio" aria-checked="true" aria-label="Avatar 1">
+                                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Felix" alt="" class="w-10 h-10 rounded-full bg-slate-100">
+                                    </button>
+                                    <button type="button" data-avatar="2" class="avatar-option cursor-pointer p-1.5 border-2 border-slate-200 bg-white rounded-lg" id="av-2" role="radio" aria-checked="false" aria-label="Avatar 2">
+                                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Aneka" alt="" class="w-10 h-10 rounded-full bg-slate-100">
+                                    </button>
+                                    <button type="button" data-avatar="3" class="avatar-option cursor-pointer p-1.5 border-2 border-slate-200 bg-white rounded-lg" id="av-3" role="radio" aria-checked="false" aria-label="Avatar 3">
+                                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Midnight" alt="" class="w-10 h-10 rounded-full bg-slate-100">
+                                    </button>
+                                </div>
+                                <input type="hidden" id="selectedAvatar" name="selectedAvatar" value="1">
+                            </div>
+                        </div>
+                    </fieldset>
+
+                    <fieldset class="border-0 p-0">
+                        <legend class="text-base font-bold text-slate-800 mb-4 flex items-center gap-2 w-full">
+                            <span class="w-6 h-6 rounded-full bg-sky-100 text-sky-600 flex items-center justify-center text-xs" aria-hidden="true">2</span>
+                            Horizonte Temporal
+                        </legend>
+                        <div class="space-y-5 bg-white p-2">
+                            <div class="tooltip-container relative">
+                                <label for="currentAge" class="block text-xs font-semibold text-slate-500 uppercase mb-1">Edad Actual</label>
+                                <div class="relative">
+                                    <span class="absolute left-3 top-2.5 text-slate-400 font-bold text-xs" aria-hidden="true">AÑOS</span>
+                                    <input type="number" id="currentAge" name="currentAge" value="35" min="18" max="75" required class="w-full pl-14 pr-4 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 outline-none text-sm">
+                                </div>
+                            </div>
+                            <div class="tooltip-container relative">
+                                <label for="retireAge" class="block text-xs font-semibold text-slate-500 uppercase mb-1">Edad de Retiro</label>
+                                <div class="relative">
+                                    <span class="absolute left-3 top-2.5 text-slate-400 font-bold text-xs" aria-hidden="true">AÑOS</span>
+                                    <input type="number" id="retireAge" name="retireAge" value="65" min="40" max="85" required class="w-full pl-14 pr-4 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 outline-none text-sm">
+                                </div>
+                            </div>
+                            <div class="tooltip-container relative">
+                                <label for="yearsPostRetire" class="block text-xs font-semibold text-slate-500 uppercase mb-1">Años de Pensión</label>
+                                <div class="relative">
+                                    <span class="absolute left-3 top-2.5 text-slate-400 font-bold text-xs" aria-hidden="true">AÑOS</span>
+                                    <input type="number" id="yearsPostRetire" name="yearsPostRetire" value="30" min="5" max="50" required class="w-full pl-14 pr-4 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 outline-none text-sm">
+                                </div>
+                            </div>
+                        </div>
+                    </fieldset>
+
+                    <fieldset class="border-0 p-0">
+                        <legend class="text-base font-bold text-slate-800 mb-4 flex items-center gap-2 w-full">
+                            <span class="w-6 h-6 rounded-full bg-sky-100 text-sky-600 flex items-center justify-center text-xs" aria-hidden="true">3</span>
+                            Capital y Estrategia
+                        </legend>
+                        <div class="space-y-5 bg-white p-2">
+                            <div class="tooltip-container relative">
+                                <label for="monthlySavings" class="block text-xs font-semibold text-slate-500 uppercase mb-1">Ahorro Mensual</label>
+                                <div class="relative">
+                                    <i class="fa-solid fa-dollar-sign absolute left-3 top-3 text-slate-400 text-sm" aria-hidden="true"></i>
+                                    <input type="number" id="monthlySavings" name="monthlySavings" value="4000" min="0" step="100" required class="w-full pl-9 pr-4 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 outline-none text-sm font-medium text-slate-700">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="tooltip-container relative">
+                                    <label for="targetAmount" class="block text-xs font-semibold text-slate-500 uppercase mb-1">Meta de Capital (Opcional)</label>
+                                    <div class="relative">
+                                        <i class="fa-solid fa-bullseye absolute left-3 top-3 text-slate-400 text-sm" aria-hidden="true"></i>
+                                        <input type="number" id="targetAmount" name="targetAmount" value="9600000" class="w-full pl-9 pr-4 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 outline-none text-sm text-slate-600">
+                                    </div>
+                                    <span class="custom-tooltip" role="tooltip">Monto total que deseas tener al retirarte</span>
+                                </div>
+
+                                <div class="tooltip-container relative">
+                                    <label for="desiredPension" class="block text-xs font-semibold text-emerald-600 uppercase mb-1 flex items-center gap-1">
+                                        <i class="fa-solid fa-star text-[10px]" aria-hidden="true"></i> Pensión Mensual Deseada
+                                    </label>
+                                    <div class="relative">
+                                        <i class="fa-solid fa-money-bill-transfer absolute left-3 top-3 text-emerald-500 text-sm" aria-hidden="true"></i>
+                                        <input type="number" id="desiredPension" name="desiredPension" placeholder="Ej. 30000" class="w-full pl-9 pr-4 py-2.5 border border-emerald-200 rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none text-sm text-slate-700 bg-emerald-50/30">
+                                    </div>
+                                    <span class="custom-tooltip bg-emerald-700" role="tooltip">Calcula cuánto debes ahorrar para recibir esta pensión mensual</span>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="tooltip-container relative">
+                                    <label for="annualIncrement" class="block text-xs font-semibold text-slate-500 uppercase mb-1">Inc. Anual %</label>
+                                    <input type="number" id="annualIncrement" name="annualIncrement" value="0" min="0" max="20" class="w-full px-3 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 outline-none text-sm text-center">
+                                </div>
+                                <div>
+                                    <label for="riskProfile" class="block text-xs font-semibold text-slate-500 uppercase mb-1">Riesgo</label>
+                                    <select id="riskProfile" name="riskProfile" class="w-full px-3 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 outline-none bg-white text-sm">
+                                        <option value="low">Bajo (5%)</option>
+                                        <option value="medium" selected>Medio (7%)</option>
+                                        <option value="high">Alto (9%)</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </fieldset>
+
+                    <div class="col-span-1 md:col-span-2 pt-8 flex justify-between items-center border-t border-slate-100 mt-2">
+                        <button type="button" data-nav="splash" class="text-slate-500 hover:text-slate-800 text-sm font-medium transition-colors flex items-center gap-2">
+                            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Volver al inicio
+                        </button>
+                        <button type="submit" class="px-8 py-3 bg-slate-900 text-white font-medium rounded-lg shadow-lg hover:bg-slate-800 transition-transform hover:scale-105 flex items-center gap-2">
+                            Generar Proyección <i class="fa-solid fa-rocket" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- VIEW 3: Results -->
+        <section id="view-results" class="view-section w-full min-h-screen bg-slate-50 py-6 px-2 md:px-6 hidden" aria-label="Resultados de proyección">
+
+            <nav class="sticky top-0 z-40 bg-white/90 backdrop-blur shadow-sm border-b border-slate-200 py-3 px-4 mb-6 flex justify-between items-center rounded-b-xl max-w-7xl mx-auto print:hidden" aria-label="Controles del reporte">
+                <div class="flex items-center gap-3">
+                    <button type="button" data-nav="form" class="text-sm text-slate-500 hover:text-sky-600 flex items-center gap-1">
+                        <i class="fa-solid fa-chevron-left" aria-hidden="true"></i> Editar Datos
+                    </button>
+                    <div class="h-6 w-px bg-slate-300 mx-2" aria-hidden="true"></div>
+                    <h2 class="font-bold text-slate-800 hidden sm:block">Proyección Financiera LIVVO</h2>
+                </div>
+                <button type="button" id="btn-export-pdf" class="bg-red-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-red-700 transition-colors shadow-sm flex items-center gap-2">
+                    <i class="fa-solid fa-file-pdf" aria-hidden="true"></i> Exportar Reporte
+                </button>
+            </nav>
+
+            <article id="report-container" class="max-w-7xl mx-auto space-y-8 pb-24 bg-white md:p-10 p-6 shadow-xl rounded-2xl my-8">
+
+                <header class="bg-white rounded-xl border-b border-slate-100 p-4 flex items-center justify-between avoid-break">
+                    <div class="flex items-center gap-6">
+                        <img id="res-avatar" src="" class="w-16 h-16 rounded-full bg-slate-50 border-2 border-slate-100 shadow-sm" alt="Avatar del usuario">
+                        <div>
+                            <p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider mb-1">Informe Patrimonial</p>
+                            <h3 class="text-2xl font-bold text-slate-800">Hola, <span id="res-name" class="text-sky-600">Usuario</span></h3>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-xs text-slate-400 mb-1 font-medium">Fecha de Simulación</p>
+                        <time id="current-date" class="font-bold text-slate-800 text-lg">Hoy</time>
+                        <p class="font-mono text-xs text-slate-500 mt-1 pdf-only" id="export-timestamp"></p>
+                    </div>
+                </header>
+
+                <section class="grid grid-cols-1 md:grid-cols-3 gap-8 avoid-break" aria-label="Indicadores clave">
+                    <article class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group relative overflow-hidden">
+                        <div class="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity pointer-events-none" aria-hidden="true">
+                            <i class="fa-solid fa-sack-dollar text-8xl text-slate-900"></i>
+                        </div>
+                        <div class="relative z-10">
+                            <p class="text-xs text-slate-500 font-bold mb-3 uppercase tracking-wider">Capital Estimado vs Meta</p>
+                            <div class="flex justify-between items-end mb-4">
+                                <div>
+                                    <span class="text-xs text-slate-400 block mb-1">Proyección Final</span>
+                                    <p class="text-3xl font-bold text-slate-900 tracking-tight" id="kpi-total">$0</p>
+                                </div>
+                                <div class="text-right">
+                                    <span class="text-xs text-slate-400 block mb-1" id="label-goal-type">Meta</span>
+                                    <p class="text-xl font-semibold text-slate-500" id="kpi-goal">$0</p>
+                                </div>
+                            </div>
+                            <div class="mt-4">
+                                <div class="w-full bg-slate-100 rounded-full h-3 mb-3 overflow-hidden" role="progressbar" aria-labelledby="kpi-gap" aria-valuemin="0" aria-valuemax="100">
+                                    <div id="progress-bar-fill" class="bg-sky-500 h-3 rounded-full transition-all duration-1000 shadow-[0_0_10px_rgba(14,165,233,0.5)]" style="width: 0%"></div>
+                                </div>
+                                <div class="flex justify-between items-center bg-slate-50/50 p-2 rounded-lg border border-slate-100">
+                                    <span class="text-xs font-medium text-slate-600">Progreso: <span id="kpi-gap" class="text-sky-600 font-bold text-sm">0%</span></span>
+                                    <div class="text-right">
+                                        <span class="text-[10px] text-slate-400 uppercase block">Resta por cubrir</span>
+                                        <span class="text-sm font-bold text-red-500" id="kpi-shortfall-amount">$0</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group relative overflow-hidden flex flex-col justify-between">
+                        <div class="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity pointer-events-none" aria-hidden="true">
+                            <i class="fa-solid fa-money-bill-wave text-8xl text-teal-600"></i>
+                        </div>
+                        <div class="relative z-10">
+                            <p class="text-xs text-slate-500 font-bold mb-3 uppercase tracking-wider">Pensión Mensual Proyectada</p>
+                            <p class="text-4xl font-bold text-teal-600 mb-2 tracking-tight" id="kpi-monthly">$0</p>
+                            <div class="inline-flex items-center gap-2 px-3 py-1 bg-teal-50 text-teal-700 rounded-full text-xs font-medium mt-2">
+                                <i class="fa-regular fa-calendar" aria-hidden="true"></i>
+                                Durante <span id="kpi-years-living-val">30</span> años de retiro
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group relative overflow-hidden flex flex-col justify-between">
+                        <div class="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity pointer-events-none" aria-hidden="true">
+                            <i class="fa-solid fa-bullseye text-8xl text-amber-500"></i>
+                        </div>
+                        <div class="relative z-10">
+                            <p class="text-xs text-slate-500 font-bold mb-3 uppercase tracking-wider" id="status-card-title">Estado del Objetivo</p>
+                            <p class="text-2xl font-bold text-slate-800 mb-2" id="status-title">Analizando...</p>
+                            <p class="text-sm text-slate-600 leading-snug" id="status-msg">...</p>
+                        </div>
+                    </article>
+                </section>
+
+                <aside class="bg-gradient-to-r from-blue-50 to-white border-l-4 border-blue-500 p-6 rounded-r-xl avoid-break shadow-sm" aria-labelledby="analysis-heading">
+                    <div class="flex gap-4">
+                        <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center shrink-0" aria-hidden="true">
+                            <i class="fa-solid fa-circle-info text-blue-600 text-xl"></i>
+                        </div>
+                        <div>
+                            <h4 id="analysis-heading" class="font-bold text-blue-900 text-sm uppercase tracking-wide mb-2">Análisis de Estrategia</h4>
+                            <p class="text-slate-700 text-sm leading-relaxed text-justify" id="expert-analysis-text">Calculando...</p>
+                        </div>
+                    </div>
+                </aside>
+
+                <section class="grid grid-cols-1 lg:grid-cols-2 gap-8 avoid-break" aria-label="Visualización de proyección">
+                    <div class="bg-white border border-slate-100 rounded-2xl p-6 shadow-sm hover:shadow-md transition-shadow">
+                        <div class="flex justify-between items-center mb-6">
+                            <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wide">Trayectoria de Crecimiento</h3>
+                            <div class="flex gap-4 text-[10px] text-slate-500 font-medium" aria-hidden="true">
+                                <span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-sky-500 shadow-sm"></span> Proyección</span>
+                                <span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-red-400 shadow-sm"></span> Meta</span>
+                            </div>
+                        </div>
+                        <div class="h-64 relative w-full">
+                            <canvas id="comparisonChart" aria-label="Gráfica de trayectoria de crecimiento patrimonial"></canvas>
+                        </div>
+                        <div class="mt-6 pt-4 border-t border-slate-100 flex items-center gap-4">
+                            <label for="delaySlider" class="text-xs font-bold text-slate-500 uppercase tracking-wide">Simular Retraso:</label>
+                            <input type="range" id="delaySlider" name="delaySlider" min="0" max="10" value="0" step="1"
+                                class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-orange-500 hover:accent-orange-400 transition-all"
+                                aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" aria-describedby="delayLabel">
+                            <span class="text-sm font-bold text-orange-600 min-w-[3rem] text-right" id="delayLabel">0 años</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-900 rounded-2xl text-white p-8 flex flex-col justify-center relative overflow-hidden shadow-lg group">
+                        <div class="absolute inset-0 bg-grid-pattern opacity-10 group-hover:opacity-20 transition-opacity duration-1000" aria-hidden="true"></div>
+                        <div class="relative z-10 text-center">
+                            <div id="visual-metaphor-container" class="mb-6 transform transition-transform duration-500 min-h-[5rem] flex items-center justify-center" aria-hidden="true"></div>
+                            <h3 class="text-xl font-bold mb-2">Estilo de Vida Proyectado</h3>
+                            <p class="text-slate-400 text-xs mb-6">Nivel de estabilidad basado en tu acumulación.</p>
+                            <div class="grid grid-cols-3 gap-2 text-[10px] text-slate-500 font-bold uppercase tracking-widest" role="list" aria-label="Niveles de estilo de vida">
+                                <div id="tier-basic" class="p-2 bg-white/5 rounded border border-white/5 transition-colors" role="listitem">Básico</div>
+                                <div id="tier-standard" class="p-2 bg-white/5 rounded border border-white/5 transition-colors" role="listitem">Estándar</div>
+                                <div id="tier-premium" class="p-2 bg-white/5 rounded border border-white/5 transition-colors" role="listitem">Premium</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="border border-slate-200 rounded-xl overflow-hidden avoid-break shadow-sm" aria-label="Desglose de capital">
+                    <table class="w-full text-xs text-left text-slate-600">
+                        <caption class="sr-only">Desglose de aportaciones, interés compuesto y total final</caption>
+                        <thead class="bg-slate-50 text-slate-700 uppercase font-bold tracking-wider">
+                            <tr>
+                                <th scope="col" class="px-6 py-4">Concepto</th>
+                                <th scope="col" class="px-6 py-4 text-right">Monto</th>
+                                <th scope="col" class="px-6 py-4 text-right">%</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            <tr class="bg-white hover:bg-slate-50/50 transition-colors">
+                                <td class="px-6 py-4 font-medium">Aportaciones (Capital Propio)</td>
+                                <td class="px-6 py-4 text-right font-bold" id="tbl-contributions">$0</td>
+                                <td class="px-6 py-4 text-right text-slate-400" id="tbl-contributions-pct">0%</td>
+                            </tr>
+                            <tr class="bg-white hover:bg-slate-50/50 transition-colors">
+                                <td class="px-6 py-4 font-medium text-green-600">Interés Compuesto (Ganancia)</td>
+                                <td class="px-6 py-4 text-right font-bold text-green-600" id="tbl-interest">$0</td>
+                                <td class="px-6 py-4 text-right text-slate-400" id="tbl-interest-pct">0%</td>
+                            </tr>
+                            <tr class="bg-slate-900 text-white font-bold text-sm">
+                                <td class="px-6 py-4">TOTAL FINAL</td>
+                                <td class="px-6 py-4 text-right" id="tbl-total">$0</td>
+                                <td class="px-6 py-4 text-right">100%</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </section>
+
+                <nav class="flex justify-end gap-4 mt-8 print:hidden pt-8 border-t border-slate-100" aria-label="Acciones post-simulación">
+                    <button type="button" data-nav="splash" class="group px-6 py-3 bg-sky-600 text-white font-medium rounded-lg shadow-sm hover:bg-sky-500 transition-all hover:-translate-y-1 flex items-center gap-2">
+                        <i class="fa-solid fa-home" aria-hidden="true"></i>
+                        Ir al Inicio
+                    </button>
+                    <button type="button" id="btn-exit-splash" class="group px-6 py-3 bg-slate-200 text-slate-700 font-medium rounded-lg shadow-sm hover:bg-slate-300 transition-all hover:-translate-y-1 flex items-center gap-2">
+                        <i class="fa-solid fa-power-off" aria-hidden="true"></i>
+                        Salir al Inicio
+                    </button>
+                    <button type="button" id="btn-reset-simulation" class="group px-6 py-3 bg-slate-800 text-white font-medium rounded-lg shadow-md hover:bg-slate-700 transition-all hover:-translate-y-1 flex items-center gap-2">
+                        <i class="fa-solid fa-rotate-right group-hover:rotate-180 transition-transform duration-500" aria-hidden="true"></i>
+                        Nueva Simulación
+                    </button>
+                </nav>
+
+                <footer class="text-center text-slate-400 text-xs mt-4">
+                    Generado por Simulador Inteligente de Retiro LIVVO &bull; www.livvo.com
+                </footer>
+            </article>
+        </section>
+
+    </main>
+
+    <!-- Application Logic -->
+    <script type="module" src="assets/js/main.js"></script>
+</body>
+</html>

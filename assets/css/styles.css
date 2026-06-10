@@ -1,0 +1,205 @@
+/* ==========================================================================
+   LIVVO Retirement Simulator — Custom Styles
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Variables globales
+   -------------------------------------------------------------------------- */
+:root {
+  --color-bg: #f8fafc;
+  --color-tooltip-bg: #1e293b;
+  --color-scrollbar-track: #0f172a;
+  --color-scrollbar-thumb: #334155;
+  --color-scrollbar-thumb-hover: #475569;
+  --color-avatar-selected-border: #0ea5e9;
+  --color-avatar-selected-bg: #e0f2fe;
+}
+
+/* --------------------------------------------------------------------------
+   2. Reset / Base
+   -------------------------------------------------------------------------- */
+body {
+  font-family: 'Inter', sans-serif;
+  background-color: var(--color-bg);
+  overflow-x: hidden;
+}
+
+/* --------------------------------------------------------------------------
+   3. Layout
+   -------------------------------------------------------------------------- */
+.view-section {
+  display: none;
+}
+
+.view-section.active {
+  display: block;
+}
+
+/* --------------------------------------------------------------------------
+   4. Componentes
+   -------------------------------------------------------------------------- */
+
+/* Animaciones de entrada */
+.fade-in {
+  animation: fadeIn 0.8s ease-in-out;
+}
+
+.slide-up {
+  animation: slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(30px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* Patrón de fondo tipo grid */
+.bg-grid-pattern {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* Tooltips */
+.custom-tooltip {
+  visibility: hidden;
+  background-color: var(--color-tooltip-bg);
+  color: #fff;
+  text-align: center;
+  border-radius: 6px;
+  padding: 6px 12px;
+  position: absolute;
+  z-index: 10;
+  bottom: 125%;
+  left: 50%;
+  transform: translateX(-50%);
+  opacity: 0;
+  transition: opacity 0.3s;
+  font-size: 0.75rem;
+  width: max-content;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+.tooltip-container:hover .custom-tooltip,
+.tooltip-container:focus-within .custom-tooltip {
+  visibility: visible;
+  opacity: 1;
+}
+
+/* Avatares */
+.avatar-option {
+  transition: all 0.2s;
+}
+
+.avatar-option:hover {
+  transform: translateY(-2px);
+}
+
+.avatar-option.selected {
+  border-color: var(--color-avatar-selected-border);
+  background-color: var(--color-avatar-selected-bg);
+  transform: scale(1.05);
+}
+
+/* PDF helpers */
+.avoid-break {
+  page-break-inside: avoid;
+}
+
+.pdf-only {
+  display: none;
+}
+
+/* --------------------------------------------------------------------------
+   5. Formularios
+   -------------------------------------------------------------------------- */
+.input-group label {
+  cursor: default;
+}
+
+/* --------------------------------------------------------------------------
+   6. Tablas
+   -------------------------------------------------------------------------- */
+/* Table styles handled by Tailwind utility classes */
+
+/* --------------------------------------------------------------------------
+   7. Gráficos
+   -------------------------------------------------------------------------- */
+#comparisonChart {
+  max-height: 100%;
+}
+
+/* --------------------------------------------------------------------------
+   8. Utilidades
+   -------------------------------------------------------------------------- */
+.splash-card-delay {
+  animation-delay: 0.2s;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* --------------------------------------------------------------------------
+   9. Scrollbar personalizada
+   -------------------------------------------------------------------------- */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-scrollbar-track);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-scrollbar-thumb);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-scrollbar-thumb-hover);
+}
+
+/* --------------------------------------------------------------------------
+   10. Responsive / Accesibilidad
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .fade-in,
+  .slide-up,
+  .animate-float,
+  .animate-ticker,
+  .animate-bounce-subtle,
+  .animate-fly-plane,
+  .animate-[drive_1s_infinite],
+  .animate-[drive_0.5s_infinite],
+  .animate-[spin-slow_10s_linear_infinite] {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media print {
+  .print\:hidden {
+    display: none !important;
+  }
+}
